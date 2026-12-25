@@ -1,0 +1,17 @@
+name: Verify APK
+on:
+  workflow_dispatch:
+  push:
+    paths: [.github/workflows/verify.yml]
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check signature of the published file
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download test-1 -R ${{ github.repository }} -p Vira-test.apk
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | tail -1)
+          if out=$($BT/apksigner verify -v --min-sdk-version 23 Vira-test.apk 2>&1); then r=VALID; else r=INVALID; fi
+          echo "::notice::$r size=$(stat -c%s Vira-test.apk) sha256=$(sha256sum Vira-test.apk | cut -d' ' -f1) $(echo "$out" | grep -E '^(Verified|ERROR)' | tr '\n' ' ')"
