@@ -1,0 +1,20 @@
+name: Publish APK
+on:
+  workflow_dispatch:
+  push:
+    paths: [.github/workflows/release.yml]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Publish the already built APK as a direct download
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh run download 51770557727 -D out
+          cp "$(find out -name '*.apk' | head -1)" Vira-test.apk
+          gh release create test-1 Vira-test.apk --prerelease --title "Vira test (login does not work)" --notes "Test build from the official Telegram source with placeholder API keys."
