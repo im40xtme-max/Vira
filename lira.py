@@ -112,4 +112,10 @@ s = f.read_text(encoding="utf-8")
 s = re.sub(r">([^<>]*)<", lambda m: ">" + FA.get(m[1].replace("Lira", "Telegram"), m[1]) + "<", s)
 f.write_text(s, encoding="utf-8")
 
+# 12) never log out: with no server auth key the native layer asks for a logout on every restart
+edit(C, "public static void onLogout(final int currentAccount) {\n",
+     "public static void onLogout(final int currentAccount) {\n        if (org.telegram.messenger.LiraOffline.OFFLINE) return;\n")
+edit(M + "MessagesController.java", "public void performLogout(int type) {\n",
+     "public void performLogout(int type) {\n        if (LiraOffline.OFFLINE) return;\n")
+
 print("Built Lira offline")
