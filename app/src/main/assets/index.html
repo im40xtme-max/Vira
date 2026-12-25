@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Lira</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;font-family:sans-serif;background:#fff;color:#111;overflow:hidden}
+#app{height:100%;display:flex;flex-direction:column}
+.bar{background:#517da2;color:#fff;height:56px;display:flex;align-items:center;gap:14px;padding:0 14px;flex:none;font-size:19px;font-weight:bold}
+.bar button{background:none;border:0;color:#fff;font-size:24px;width:32px}
+.body{flex:1;overflow-y:auto}
+.center{padding:48px 28px;text-align:center}
+.logo{width:110px;height:110px;border-radius:50%;background:linear-gradient(#37bbfe,#007dbb);color:#fff;font-size:58px;font-weight:bold;margin:0 auto 22px;display:flex;align-items:center;justify-content:center}
+h1{font-size:23px;margin-bottom:10px}
+.muted{color:#8a8f94;font-size:14px;line-height:1.9}
+input{font-size:18px;border:0;border-bottom:2px solid #d5d9dd;padding:10px 4px;outline:0;width:100%;background:none}
+input:focus{border-color:#2ea6ff}
+.phone{display:flex;gap:10px;direction:ltr;margin-top:28px}
+.phone input:first-child{width:80px;text-align:center}
+.btn{background:#2ea6ff;color:#fff;border:0;border-radius:8px;font-size:16px;padding:13px;width:100%;margin-top:30px}
+.search{margin:8px 12px;background:#f0f2f4;border-radius:22px;padding:10px 16px;color:#8a8f94;font-size:15px}
+.row{display:flex;gap:12px;align-items:center;padding:10px 14px;border-bottom:1px solid #eef0f2}
+.av{width:54px;height:54px;border-radius:50%;background:#3fa5e0;color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;flex:none}
+.grow{flex:1;min-width:0}
+.name{font-weight:bold;font-size:16px}
+.last{color:#8a8f94;font-size:14px;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tabs{display:flex;border-top:1px solid #e6e8ea;flex:none}
+.tabs button{flex:1;background:none;border:0;padding:8px;color:#8a8f94;font-size:12px}
+.tabs button b{display:block;font-size:21px}
+.tabs button.on{color:#2ea6ff}
+.chat{background:#cfdfb9;padding:10px;display:flex;flex-direction:column;gap:6px}
+.msg{align-self:flex-start;direction:rtl;background:#eeffde;border-radius:14px;padding:8px 12px;max-width:82%;white-space:pre-wrap;word-break:break-word;font-size:16px}
+.msg small{display:block;color:#62a851;font-size:11px;text-align:left}
+.send{display:flex;background:#fff;padding:6px 10px;gap:8px;flex:none}
+.send input{border:0}
+.send button{background:none;border:0;color:#2ea6ff;font-size:24px}
+.head{background:#517da2;color:#fff;text-align:center;padding:24px 16px}
+.head .av{width:92px;height:92px;font-size:40px;margin:0 auto 12px}
+.head .name{font-size:21px;display:flex;justify-content:center;align-items:center;gap:6px}
+.tag{font-size:12px;background:rgba(255,255,255,.25);border-radius:10px;padding:2px 9px}
+.tick{width:21px;height:21px;animation:pop 2.4s ease-in-out infinite}
+@keyframes pop{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.18) rotate(8deg)}}
+.item{padding:14px 18px;border-bottom:1px solid #eef0f2}
+.item span{display:block;color:#8a8f94;font-size:13px;margin-top:4px}
+.ltr{direction:ltr;text-align:right;unicode-bidi:plaintext}
+.err{color:#e53935;font-size:13px;margin-top:12px;min-height:18px}
+
+html,body{background:#111a23;color:#fff}
+.bar,.head{background:#1b2733}
+.search,.card{background:#1b2733}
+.row,.item,.tabs{border-color:#24313e}
+.chat{background:#0e151c}.msg{background:#2b5278}.msg small{color:#9fc6ea}
+.send{background:#1b2733}input{color:#fff;border-color:#33414f}
+.tabs{background:#1b2733;margin:8px;border-radius:30px;border:0;padding:4px}
+.tabs button{border-radius:26px}.tabs button.on{background:#223a55}
+.prof{text-align:center;padding:14px}
+.top{display:flex;justify-content:space-between;direction:ltr;font-size:26px}
+.pic{width:120px;height:120px;border-radius:50%;object-fit:cover}
+.title{display:flex;direction:ltr;justify-content:center;align-items:center;gap:8px;font-size:23px;font-weight:bold;margin-top:14px}
+.sub{color:#8b98a5;margin:4px 0 16px}
+.lvl{display:inline-block;border:2px solid #fff;border-radius:6px 6px 11px 11px;color:#fff;font-size:11px;padding:0 4px;margin-right:6px}
+.acts{display:flex;gap:9px}.acts button{flex:1;background:#1b2733;color:#fff;border:0;border-radius:14px;padding:12px 4px;font-size:13px}
+.acts b{display:block;font-size:22px;margin-bottom:4px}
+.card{border-radius:16px;margin-top:12px;padding:12px 16px;text-align:right}
+.card .muted{margin-bottom:6px}
+.seg{display:inline-flex;background:#1b2733;border-radius:22px;padding:4px;margin-top:16px}
+.seg span{padding:7px 16px;border-radius:20px;color:#8b98a5}.seg span:first-child{color:#fff;background:#263543}
+.badge{width:25px;height:25px;border-radius:50%;background:#fff;color:#111a23;display:inline-flex;align-items:center;justify-content:center;font-size:15px}
+.stars{text-align:center;padding:14px}
+.bal{font-size:34px;font-weight:bold}
+.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#000c;padding:10px 18px;border-radius:20px;white-space:nowrap}
+.ic{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.tabs b{height:26px}.tabs b img{width:25px;height:25px;border-radius:50%}
+.head2{display:flex;direction:ltr;justify-content:space-between;align-items:center;padding:16px 18px;font-size:23px;font-weight:bold;flex:none}
+.head2 span:first-child{display:flex;gap:7px;align-items:center}
+.sky{position:relative;height:200px;display:flex;align-items:center;justify-content:center;overflow:hidden}.sky i{position:absolute;font-style:normal;font-size:10px;opacity:.8}
+.feat{display:flex;gap:14px;padding:10px 0;border-bottom:1px solid #24313e}.feat em{width:38px;height:38px;border-radius:11px;background:#ee8240;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:bold;flex:none}
+.buy{margin:8px 14px;border:0;border-radius:28px;padding:15px;color:#fff;font-size:16px;font-weight:bold;background:linear-gradient(90deg,#d05bd0,#6f8dff);flex:none}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const OWNER='888888', app=document.getElementById('app');
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const digits=s=>s.replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\D/g,'');
+let user=load('user',null), stack=[['intro']];
+const isOwner=()=>user.phone===OWNER;
+const msgKey=()=>'msgs_'+user.phone;
+const tick='<svg class="tick" viewBox="0 0 24 24"><path fill="#2ea6ff" stroke="#fff" stroke-width="1" d="M12 1l2.6 2.1 3.3-.2 1 3.2 2.8 1.8-1.200 3.100 1.200 3.100-2.800 1.800-1 3.200-3.300-.2L12 23l-2.600-2.100-3.300.2-1-3.200-2.800-1.800L3.500 13 2.300 9.900l2.800-1.800 1-3.200 3.300.2z"/><path fill="none" stroke="#fff" stroke-width="2.4" d="M7.500 12.200l3 3 6-6.200"/></svg>';
+
+const P={chat:'<path d="M4 5h16v11H10l-5 4v-4H4z"/>',user:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3.4"/><path d="M6 19c1.500-5 10.500-5 12 0"/>',
+gear:'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+camera:'<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.500"/>',pen:'<path d="M4 20l1-5L16 4l4 4L9 19z"/>',
+qr:'<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3M21 21h-4M21 14v3"/>',dots:'<path stroke-width="3.500" d="M12 5v.1M12 12v.1M12 19v.1"/>',search:'<circle cx="10" cy="10" r="6"/><path d="M15 15l5 5"/>'};
+const ic=n=>`<svg class="ic" viewBox="0 0 24 24">${P[n]}</svg>`;
+const star=(a,b,z)=>`<svg width="${z}" height="${z}" viewBox="0 0 24 24"><defs><linearGradient id="g${a.slice(1)}"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><path fill="url(#g${a.slice(1)})" stroke="url(#g${a.slice(1)})" stroke-linejoin="round" stroke-width="1.500" d="M12 2l3 6.500 7 .8-5.200 4.800 1.500 7L12 17.500 5.700 21l1.500-7L2 9.300l7-.8z"/></svg>`;
+const sky=c=>Array.from({length:45},(_,i)=>`<i style="left:${(i*37)%100}%;top:${(i*53)%200}px;color:${c}">✦</i>`).join('');
+function go(...s){stack.push(s);render()}
+function reset(...s){stack=[s];render()}
+function back(){if(stack.length<2)return false;stack.pop();render();return true}
+function el(id){return document.getElementById(id)}
+function bar(title){return `<div class="bar">${stack.length>1?'<button onclick="back()">→</button>':''}<div>${title}</div></div>`}
+function tabs(on){return '<div class="tabs">'+[['chats','chat','گفتگوها'],['contacts','user','مخاطبین'],['settings','gear','تنظیمات'],['profile','user','پروفایل']].map(t=>`<button class="${on===t[0]?'on':''}" onclick="reset('${t[0]}')"><b>${t[0]==='profile'&&user.phone===OWNER?'<img src="owner.jpg" alt="">':ic(t[1])}</b>${t[2]}</button>`).join('')+'</div>'}
+
+const screens={
+intro(){app.innerHTML=`<div class="body center"><div class="logo">L</div><h1>Lira</h1><p class="muted">به پیام‌رسان Lira خوش آمدید<br>نسخه‌ی نمایشی</p><button class="btn" onclick="go('phone')">شروع گفتگو</button></div>`},
+phone(){app.innerHTML=bar('شماره تلفن')+`<div class="body center"><h1>شماره‌ی شما</h1><p class="muted">کد کشور و شماره تلفن خود را وارد کنید</p><div class="phone"><input id="cc" value="+98" inputmode="tel"><input id="ph" inputmode="numeric" placeholder="9xx xxx xxxx"></div><div class="err" id="err"></div><button class="btn" onclick="sendPhone()">ادامه</button></div>`},
+code(cc,phone){app.innerHTML=bar('کد تأیید')+`<div class="body center"><h1>کد را وارد کنید</h1><p class="muted">نسخه‌ی نمایشی است و پیامکی ارسال نمی‌شود.<br>هر کدی قبول است.</p><input id="code" inputmode="numeric" style="text-align:center;margin-top:24px"><div class="err" id="err"></div><button class="btn" id="ok">ورود</button></div>`;
+ el('ok').onclick=()=>{if(!digits(el('code').value)){el('err').textContent='کد را وارد کنید';return}
+  user={cc:cc,phone:phone};save('user',user);reset('chats')}},
+chats(){const m=load(msgKey(),[]),last=m[m.length-1];
+ app.innerHTML=`<div class="head2"><span>Lira ${isOwner()?tick:''}</span><span onclick="toast()">${ic('dots')}</span></div><div class="body"><div class="search">${ic('search')} جستجوی گفتگوها</div><div class="row" onclick="go('chat')"><div class="av">🔖</div><div class="grow"><div class="name">پیام‌های ذخیره‌شده</div><div class="last" id="last"></div></div></div>${last?'':'<div class="center"><div style="font-size:70px;color:#2ea6ff">'+ic('chat')+'</div><h1>به Lira خوش آمدید</h1><p class="muted">برای ذخیره‌ی اولین پیام، روی «پیام‌های ذخیره‌شده» بزنید.</p></div>'}</div>`+tabs('chats');
+ el('last').textContent=last?last.text:'پیام‌های خود را اینجا ذخیره کنید'},
+chat(){app.innerHTML=bar('🔖 پیام‌های ذخیره‌شده')+`<div class="body chat" id="list"></div><div class="send"><input id="text" placeholder="پیام" autocomplete="off"><button onclick="sendMsg()">➤</button></div>`;
+ load(msgKey(),[]).forEach(addMsg);
+ el('text').onkeydown=e=>{if(e.key==='Enter')sendMsg()}},
+contacts(){app.innerHTML=bar('مخاطبین')+`<div class="body center"><p class="muted">هنوز مخاطبی ندارید</p></div>`+tabs('contacts')},
+stars(){app.innerHTML=bar('')+`<div class="body stars"><div class="sky">${sky('#ffb020')}${star('#ffd54a','#ff9f0a',130)}</div><h1>ستاره‌های Lira</h1><p class="muted">با خرید ستاره، به محتوا و سرویس‌ها در مینی‌برنامه‌های Lira دسترسی پیدا کنید.</p><div class="card" style="text-align:center"><div class="bal" dir="ltr">${star('#ffd54a','#ff9f0a',34)} ۴ ۰۰۰ ۰۰۰</div><p class="muted">موجودی شما</p><button class="btn" style="border-radius:28px;margin:12px 0" onclick="toast()">خرید ستاره</button><p style="color:#2ea6ff" onclick="toast()">👥 به دوستانتان ستاره هدیه دهید</p></div><div class="card" style="display:flex;justify-content:space-around;min-height:160px;align-items:flex-start"><b style="color:#62b8ff;border-bottom:3px solid #62b8ff">تمامی تراکنش‌ها</b><span class="muted">دریافتی</span><span class="muted">ارسالی</span></div></div>`},
+premium(){const F=[['X2','محدودیت‌های کمتر','تا ۱۰۰۰ کانال، ۲۰ پوشه، ۱۰ سنجاق و موارد بیشتر.'],['▶','استوری‌ها','پست بی‌نهایت، ترتیب اولویت، حالت پنهان و بیشتر.'],['▤','فضای ذخیره‌سازی ابری نامحدود','۴ گیگابایت برای هر سند.'],['⚡','سرعت دانلود بیشتر','دانلود رسانه و سند بدون محدودیت.'],['🎙','تبدیل صدا به متن','خواندن متن پیام‌های صوتی.']];
+ app.innerHTML=bar('')+`<div class="body stars"><div class="sky">${sky('#8f7bff')}${star('#6f8dff','#d05bd0',130)}</div><h1>لیرا پرمیوم</h1><p class="muted">از این که به لیرا پرمیوم پیوسته‌اید متشکریم.<br>این امکانات اکنون در دسترس شماست.</p><div class="card">${F.map(x=>`<div class="feat"><em>${x[0]}</em><div><b>${x[1]}</b><p class="muted">${x[2]}</p></div></div>`).join('')}</div></div><button class="buy" onclick="toast()">خرید اشتراک</button>`},
+settings(){app.innerHTML=bar('تنظیمات')+`<div class="body center">${isOwner()?'<div class="card" onclick="go(\'stars\')">⭐ ستاره‌های Lira</div><div class="card" onclick="go(\'premium\')">لیرا پرمیوم</div>':''}<h1>🛠</h1><p class="muted">تنظیمات در آپدیت بعدی اضافه می‌شود</p><button class="btn" onclick="logout()">خروج از حساب</button></div>`+tabs('settings')},
+profile(){if(!isOwner()){app.innerHTML=`<div class="body"><div class="head"><div class="av">👤</div><div class="name">کاربر Lira</div></div><div class="item"><div class="ltr" id="num"></div><span>شماره تلفن</span></div></div>`+tabs('profile');el('num').textContent=user.cc+' '+user.phone;return}
+ app.innerHTML=`<div class="body prof"><div class="top"><span onclick="toast()">${ic('qr')}</span><span onclick="toast()">${ic('dots')}</span></div><img class="pic" src="owner.jpg" alt=""><div class="title"><span class="badge">L</span>Onwards Lira${tick}</div><div class="sub"><span class="lvl">46</span>آنلاین</div>
+ <div class="acts"><button onclick="toast()"><b>${ic('camera')}</b>تنظیم عکس</button><button onclick="toast()"><b>${ic('pen')}</b>ویرایش اطلاعات</button><button onclick="reset('settings')"><b>${ic('gear')}</b>تنظیمات</button></div>
+ <div class="card"><div class="ltr">+888888</div><p class="muted">شماره تلفن</p><div class="ltr">@Lira</div><p class="muted">نام کاربری</p></div>
+ <div class="card muted" dir="ltr"><span class="badge">L</span> This account is verified as official by the representatives of Lira</div>
+ <div class="seg"><span>پست‌ها</span><span>پست‌های بایگانی شده</span></div></div>`+tabs('profile')}
+};
+function toast(){const d=document.createElement('div');d.className='toast';d.textContent='در آپدیت بعدی';document.body.appendChild(d);setTimeout(()=>d.remove(),1500)}
+
+function sendPhone(){const p=digits(el('ph').value);if(!p){el('err').textContent='شماره را وارد کنید';return}go('code',el('cc').value,p)}
+function addMsg(m){const d=document.createElement('div');d.className='msg';d.textContent=m.text;const s=document.createElement('small');s.textContent=m.time+' ✓✓';d.appendChild(s);el('list').appendChild(d);el('list').scrollTop=1e9}
+function sendMsg(){const t=el('text').value.trim();if(!t)return;const m={text:t,time:new Date().toTimeString().slice(0,5)},all=load(msgKey(),[]);all.push(m);save(msgKey(),all);addMsg(m);el('text').value='';el('text').focus()}
+function logout(){user=null;save('user',null);reset('intro')}
+function render(){const [n,...a]=stack[stack.length-1];screens[n](...a)}
+if(user)stack=[['chats']];
+render();
+</script>
+</body>
+</html>
