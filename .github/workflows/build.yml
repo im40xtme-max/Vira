@@ -1,5 +1,8 @@
 name: Build Vira APK
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+  push:
+    paths: [rebrand.py, .github/workflows/build.yml]
 
 jobs:
   apk:
@@ -34,8 +37,8 @@ jobs:
 
       - name: Rename to Vira
         env:
-          TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
-          TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+          TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID || '1' }}   # placeholder = test build, login will not work
+          TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH || '00000000000000000000000000000000' }}
         run: python3 rebrand.py tg
 
       - name: Build APK
@@ -44,6 +47,6 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Vira-APK
+          name: ${{ secrets.TELEGRAM_API_ID && 'Vira-APK' || 'Vira-TEST-no-login' }}
           path: tg/TMessagesProj_App/build/outputs/apk/**/*.apk
           if-no-files-found: error
