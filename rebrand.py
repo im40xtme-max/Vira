@@ -57,9 +57,9 @@ edit(M + "ContactsController.java", '"org.telegram.messenger"', f'"{PACKAGE}"')
 for name in ("auth.xml", "sync_contacts.xml", "auth_menu.xml"):
     edit(f"TMessagesProj/src/main/res/xml/{name}", '"org.telegram.messenger"', f'"{PACKAGE}"')
 
-# 6) only 64-bit ARM, which covers current phones and builds much faster
+# 6) both ARM variants: some Samsung phones run 32-bit Android even on 64-bit chips
 edit("TMessagesProj_App/build.gradle",
-     r'(?<=afat \{\n            ndk \{\n                )abiFilters [^\n]*', 'abiFilters "arm64-v8a"', regex=True)
+     r'(?<=afat \{\n            ndk \{\n                )abiFilters [^\n]*', 'abiFilters "arm64-v8a", "armeabi-v7a"', regex=True)
 
 # 7) own "V" launcher icon (the Telegram logo may not be reused)
 def vector(size, path, bg=""):

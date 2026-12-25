@@ -4,6 +4,9 @@ on:
   push:
     paths: [rebrand.py, .github/workflows/build.yml]
 
+permissions:
+  contents: write
+
 jobs:
   apk:
     runs-on: ubuntu-24.04
@@ -50,3 +53,15 @@ jobs:
           name: ${{ secrets.TELEGRAM_API_ID && 'Vira-APK' || 'Vira-TEST-no-login' }}
           path: tg/TMessagesProj_App/build/outputs/apk/**/*.apk
           if-no-files-found: error
+
+      - name: Check the APK
+        run: |
+          BT=$ANDROID_HOME/build-tools/36.0.0
+          cp "$(find tg/TMessagesProj_App/build/outputs/apk -name '*.apk' | head -1)" Vira.apk
+          $BT/apksigner verify --min-sdk-version 23 Vira.apk
+          echo "::notice::$($BT/aapt2 dump badging Vira.apk | grep -E "^(package|sdkVersion|minSdkVersion|targetSdkVersion|native-code|testOnly)" | tr '\n' ' ')"
+
+      - name: Publish direct download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create test-${{ github.run_number }} Vira.apk --prerelease --title "Vira test ${{ github.run_number }}" --notes "Test build for 32-bit and 64-bit ARM phones."
