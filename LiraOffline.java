@@ -1,0 +1,123 @@
+package org.telegram.messenger;
+
+import android.content.SharedPreferences;
+
+import org.telegram.tgnet.RequestDelegate;
+import org.telegram.tgnet.RequestDelegateTimestamp;
+import org.telegram.tgnet.TLObject;
+import org.telegram.tgnet.TLRPC;
+import org.telegram.tgnet.tl.TL_stars;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+
+/** Offline demo: a local owner account and canned answers. Nothing leaves the phone. */
+public class LiraOffline {
+    public static final boolean OFFLINE = true;
+    private static final long ID = 888888L;
+    private static final long PHOTO = 7000001L;
+
+    private static SharedPreferences prefs() {
+        return ApplicationLoader.applicationContext.getSharedPreferences("lira", 0);
+    }
+
+    public static TLRPC.User owner() {
+        TLRPC.TL_user u = new TLRPC.TL_user();
+        u.id = ID;
+        u.first_name = "Onwards Lira";
+        u.username = "Lira";
+        u.phone = "888888";
+        u.self = true;
+        u.verified = true;
+        u.premium = true;
+        u.status = new TLRPC.TL_userStatusOnline();
+        u.status.expires = Integer.MAX_VALUE;
+        TLRPC.TL_userProfilePhoto p = new TLRPC.TL_userProfilePhoto();
+        p.photo_id = PHOTO;
+        p.dc_id = 2;
+        p.photo_small = new TLRPC.TL_fileLocationToBeDeprecated();
+        p.photo_small.volume_id = -PHOTO;
+        p.photo_small.local_id = 'a';
+        p.photo_big = new TLRPC.TL_fileLocationToBeDeprecated();
+        p.photo_big.volume_id = -PHOTO;
+        p.photo_big.local_id = 'c';
+        u.photo = p;
+        // access_hash, first_name, username, phone, photo, status
+        u.flags = 1 | 2 | 8 | 16 | 32 | 64;
+        return u;
+    }
+
+    /** Called from LaunchActivity: puts the photo in the cache and writes the first saved message. */
+    public static void seed() {
+        AndroidUtilities.runOnUIThread(() -> {
+            try {
+                TLRPC.User u = owner();
+                copy(FileLoader.getInstance(0).getPathToAttach(u.photo.photo_small, true));
+                copy(FileLoader.getInstance(0).getPathToAttach(u.photo.photo_big, true));
+                if (!prefs().getBoolean("seeded", false)) {
+                    prefs().edit().putBoolean("seeded", true).apply();
+                    SendMessagesHelper.getInstance(0).sendMessage(SendMessagesHelper.SendMessageParams.of("به Lira خوش آمدید", ID));
+                }
+            } catch (Exception e) {
+                FileLog.e(e);
+            }
+        }, 1500);
+    }
+
+    private static void copy(File to) throws Exception {
+        if (to.exists()) return;
+        try (InputStream in = ApplicationLoader.applicationContext.getAssets().open("lira_owner.jpg");
+             FileOutputStream out = new FileOutputStream(to)) {
+            byte[] b = new byte[8192];
+            for (int n; (n = in.read(b)) > 0; ) out.write(b, 0, n);
+        }
+    }
+
+    public static boolean handle(TLObject request, RequestDelegate done, RequestDelegateTimestamp doneAt) {
+        TLObject answer = answer(request);
+        if (answer != null) {
+            Utilities.stageQueue.postRunnable(() -> {
+                if (done != null) done.run(answer, null);
+                else if (doneAt != null) doneAt.run(answer, null, System.currentTimeMillis());
+            }, 200);
+        }
+        return true;
+    }
+
+    private static TLObject answer(TLObject request) {
+        if (request instanceof TLRPC.TL_messages_sendMessage) {
+            int id = prefs().getInt("last_id", 0) + 1;
+            prefs().edit().putInt("last_id", id).apply();
+            TLRPC.TL_updateShortSentMessage r = new TLRPC.TL_updateShortSentMessage();
+            r.out = true;
+            r.id = id;
+            r.date = (int) (System.currentTimeMillis() / 1000);
+            return r;
+        }
+        if (request instanceof TLRPC.TL_messages_getDialogs) return new TLRPC.TL_messages_dialogs();
+        if (request instanceof TLRPC.TL_messages_getHistory) return new TLRPC.TL_messages_messages();
+        if (request instanceof TLRPC.TL_contacts_getContacts) return new TLRPC.TL_contacts_contacts();
+        if (request instanceof TL_stars.TL_payments_getStarsStatus && !((TL_stars.TL_payments_getStarsStatus) request).ton) {
+            TL_stars.TL_payments_starsStatus r = new TL_stars.TL_payments_starsStatus();
+            TL_stars.TL_starsAmount a = new TL_stars.TL_starsAmount();
+            a.amount = 4_000_000;
+            r.balance = a;
+            return r;
+        }
+        if (request instanceof TLRPC.TL_users_getFullUser && ((TLRPC.TL_users_getFullUser) request).id instanceof TLRPC.TL_inputUserSelf) {
+            TLRPC.TL_userFull full = new TLRPC.TL_userFull();
+            full.id = ID;
+            full.settings = new TLRPC.TL_peerSettings();
+            full.notify_settings = new TLRPC.TL_peerNotifySettings();
+            full.stars_rating = new TL_stars.Tl_starsRating();
+            full.stars_rating.level = 46;
+            full.flags2 |= 1 << 17;
+            TLRPC.TL_users_userFull r = new TLRPC.TL_users_userFull();
+            r.full_user = full;
+            r.users.add(owner());
+            return r;
+        }
+        return null;
+    }
+}
