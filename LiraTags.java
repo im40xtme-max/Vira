@@ -125,10 +125,11 @@ public class LiraTags {
         if (full == null || user == null) return;
         apply(user);
         if (user.bot_verification_icon == MAJOR) {
-            TL_bots.TL_botVerification v = new TL_bots.TL_botVerification();
+            TL_bots.BotVerification v = new TL_bots.BotVerification();
             v.bot_id = user.id;
             v.icon = MAJOR;
-            v.description = "این حساب توسط سازمان «Lira Major» تأیید شده است.";
+            v.description = new TLRPC.TL_textWithEntities();
+            v.description.text = "این حساب توسط سازمان «Lira Major» تأیید شده است.";
             full.bot_verification = v;
             full.flags2 |= 1 << 12;
         }
