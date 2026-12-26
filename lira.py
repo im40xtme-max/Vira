@@ -125,23 +125,47 @@ edit(PA, "                if (user.bot && user.bot_can_edit) {\n                
      "                    otherItem.addSubItem(9901, R.drawable.msg_report, \"تگ کلاهبردار\");\n"
      "                    otherItem.addSubItem(9902, R.drawable.msg_block, \"تگ فیک\");\n"
      "                    otherItem.addSubItem(9903, R.drawable.msg_addcontact, \"تگ مجاز\");\n"
+     "                    otherItem.addSubItem(9905, R.drawable.msg_addcontact, \"تگ ماجور\");\n"
      "                    otherItem.addSubItem(9904, R.drawable.msg_delete, \"حذف تگ\");\n"
      "                }\n"
      "                if (user.bot && user.bot_can_edit) {\n                    editItemVisible = true;")
 p = root / PA
 s = p.read_text(encoding="utf-8")
 s, n = re.subn(r"actionBar\.setActionBarMenuOnItemClick\(new ActionBar\.ActionBarMenuOnItemClick\(\) \{\s*@Override\s*public void onItemClick\((?:final )?int id\) \{\n",
-    lambda m: m[0] + """                if (id >= 9901 && id <= 9904) {
-                    org.telegram.messenger.LiraOffline.setTag(userId, new String[]{"scam", "fake", "verified", ""}[id - 9901]);
+    lambda m: m[0] + """                if (id >= 9901 && id <= 9905) {
+                    org.telegram.messenger.LiraOffline.setTag(userId, new String[]{"scam", "fake", "verified", "", "major"}[id - 9901]);
                     return;
                 }
 """, s, count=1) if False else re.subn(r"(?<!simpleActionBar)(?<=actionBar)\.setActionBarMenuOnItemClick\(new ActionBar\.ActionBarMenuOnItemClick\(\) \{\s*@Override\s*public void onItemClick\((?:final )?int id\) \{\n",
-    lambda m: m[0] + """                if (id >= 9901 && id <= 9904) {
-                    org.telegram.messenger.LiraOffline.setTag(userId, new String[]{"scam", "fake", "verified", ""}[id - 9901]);
+    lambda m: m[0] + """                if (id >= 9901 && id <= 9905) {
+                    org.telegram.messenger.LiraOffline.setTag(userId, new String[]{"scam", "fake", "verified", "", "major"}[id - 9901]);
                     return;
                 }
 """, s)
 assert n == 1, n
 p.write_text(s, encoding="utf-8")
+
+# 14) "Major" tag: a grey crown seal beside the name and a line under the profile info
+# seal with the crown cut out, so it stays readable when the app tints it
+(RES / "drawable/lira_major.xml").write_text(
+    '<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="18dp" android:height="18dp" '
+    'android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#8E9AA6" android:fillType="evenOdd" '
+    'android:pathData="M12,1L15,3.5L19,3.5L20,7.500L23,10L21.500,13.500L22,17.500L18,19L15.500,22.500L12,21L8.500,22.500L6,19L2,17.500L2.500,13.500L1,10L4,7.500L5,3.500L9,3.500ZM7,16L17,16L18,8.500L14.500,11L12,7L9.500,11L6,8.500Z"/></vector>',
+    encoding="utf-8")
+ICON = "ApplicationLoader.applicationContext.getResources().getDrawable(org.telegram.messenger.R.drawable.lira_major).mutate()"
+ICON = "org.telegram.messenger." + ICON
+edit(PA, "        if (icon != 0) {\n            botVerificationDrawable.set(icon, animated);",
+     "        if (icon == org.telegram.messenger.LiraOffline.MAJOR) {\n"
+     "            botVerificationDrawable.set(" + ICON + ", animated);\n"
+     "        } else if (icon != 0) {\n            botVerificationDrawable.set(icon, animated);")
+edit(T + "ui/Components/ChatAvatarContainer.java", "        botVerificationDrawable.set(icon, animated);\n",
+     "        if (icon == org.telegram.messenger.LiraOffline.MAJOR) {\n"
+     "            botVerificationDrawable.set(" + ICON + ", animated);\n"
+     "        } else {\n            botVerificationDrawable.set(icon, animated);\n        }\n")
+edit(PA, "sb.setSpan(new AnimatedEmojiSpan(bot_verification.icon, cell.getTextView().getPaint().getFontMetricsInt()),",
+     "sb.setSpan(bot_verification.icon == org.telegram.messenger.LiraOffline.MAJOR ? new org.telegram.ui.Components.ColoredImageSpan(org.telegram.messenger.R.drawable.lira_major) : new AnimatedEmojiSpan(bot_verification.icon, cell.getTextView().getPaint().getFontMetricsInt()),")
+# the chat list would look the marker up as a server emoji
+edit(T + "ui/Cells/DialogCell.java", "!UserObject.isUserSelf(user) && user.bot_verification_icon != 0;",
+     "!UserObject.isUserSelf(user) && user.bot_verification_icon != 0 && user.bot_verification_icon != org.telegram.messenger.LiraOffline.MAJOR;")
 
 print("Built Lira offline")

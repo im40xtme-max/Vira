@@ -51,6 +51,8 @@ public class LiraOffline {
     private static final String[] NAMES = {"علی رضایی", "سارا محمدی", "رضا کریمی", "مریم احمدی", "کاربر آزمایشی"};
     private static final String[] TEXTS = {"سلام، خوبی؟", "فایل‌ها رو دیدی؟", "یه پیشنهاد ویژه دارم", "فردا می‌بینمت", "این یک پیام نمایشی است"};
     private static final long FIRST = 900001L;
+    /** Marker icon id for the Major tag, drawn with res/drawable/lira_major. */
+    public static final long MAJOR = 777001L;
 
     private static boolean isDemo(long id) {
         return id >= FIRST && id < FIRST + NAMES.length;
@@ -69,10 +71,14 @@ public class LiraOffline {
         u.scam = tag.equals("scam");
         u.fake = tag.equals("fake");
         u.verified = tag.equals("verified");
+        if (tag.equals("major")) {
+            u.bot_verification_icon = MAJOR;
+            u.flags2 |= 1 << 14;
+        }
         return u;
     }
 
-    /** Owner only: tag is "scam", "fake", "verified" or "" to clear. */
+    /** Owner only: tag is "scam", "fake", "verified", "major" or "" to clear. */
     public static void setTag(long id, String tag) {
         if (!isDemo(id)) return;
         prefs().edit().putString("tag_" + id, tag).apply();
@@ -82,6 +88,7 @@ public class LiraOffline {
         users.add(u);
         MessagesStorage.getInstance(0).putUsersAndChats(users, null, true, true);
         NotificationCenter.getInstance(0).postNotificationName(NotificationCenter.updateInterfaces, MessagesController.UPDATE_MASK_ALL);
+        MessagesController.getInstance(0).loadFullUser(u, 0, true);
     }
 
     private static void addDemoChats() {
@@ -192,6 +199,15 @@ public class LiraOffline {
                 full.id = id;
                 full.settings = new TLRPC.TL_peerSettings();
                 full.notify_settings = new TLRPC.TL_peerNotifySettings();
+                if (prefs().getString("tag_" + id, "").equals("major")) {
+                    org.telegram.tgnet.tl.TL_bots.BotVerification v = new org.telegram.tgnet.tl.TL_bots.BotVerification();
+                    v.bot_id = ID;
+                    v.icon = MAJOR;
+                    v.description = new TLRPC.TL_textWithEntities();
+                    v.description.text = "این کاربر از طرف سازمان «Lira Major» تأیید شد.";
+                    full.bot_verification = v;
+                    full.flags2 |= 1 << 12;
+                }
                 TLRPC.TL_users_userFull r = new TLRPC.TL_users_userFull();
                 r.full_user = full;
                 r.users.add(demo(id));
