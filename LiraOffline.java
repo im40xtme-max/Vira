@@ -48,6 +48,70 @@ public class LiraOffline {
         return u;
     }
 
+    private static final String[] NAMES = {"علی رضایی", "سارا محمدی", "رضا کریمی", "مریم احمدی", "کاربر آزمایشی"};
+    private static final String[] TEXTS = {"سلام، خوبی؟", "فایل‌ها رو دیدی؟", "یه پیشنهاد ویژه دارم", "فردا می‌بینمت", "این یک پیام نمایشی است"};
+    private static final long FIRST = 900001L;
+
+    private static boolean isDemo(long id) {
+        return id >= FIRST && id < FIRST + NAMES.length;
+    }
+
+    public static TLRPC.User demo(long id) {
+        TLRPC.TL_user u = new TLRPC.TL_user();
+        u.id = id;
+        u.access_hash = id;
+        u.first_name = NAMES[(int) (id - FIRST)];
+        u.username = "demo" + (id - FIRST + 1);
+        u.status = new TLRPC.TL_userStatusRecently();
+        // access_hash, first_name, username, status
+        u.flags = 1 | 2 | 8 | 64;
+        String tag = prefs().getString("tag_" + id, "");
+        u.scam = tag.equals("scam");
+        u.fake = tag.equals("fake");
+        u.verified = tag.equals("verified");
+        return u;
+    }
+
+    /** Owner only: tag is "scam", "fake", "verified" or "" to clear. */
+    public static void setTag(long id, String tag) {
+        if (!isDemo(id)) return;
+        prefs().edit().putString("tag_" + id, tag).apply();
+        TLRPC.User u = demo(id);
+        MessagesController.getInstance(0).putUser(u, false);
+        java.util.ArrayList<TLRPC.User> users = new java.util.ArrayList<>();
+        users.add(u);
+        MessagesStorage.getInstance(0).putUsersAndChats(users, null, true, true);
+        NotificationCenter.getInstance(0).postNotificationName(NotificationCenter.updateInterfaces, MessagesController.UPDATE_MASK_ALL);
+    }
+
+    private static void addDemoChats() {
+        java.util.ArrayList<TLRPC.User> users = new java.util.ArrayList<>();
+        java.util.ArrayList<TLRPC.Update> updates = new java.util.ArrayList<>();
+        int now = (int) (System.currentTimeMillis() / 1000);
+        int last = prefs().getInt("last_id", 0);
+        for (int i = 0; i < NAMES.length; i++) {
+            long id = FIRST + i;
+            users.add(demo(id));
+            TLRPC.TL_message m = new TLRPC.TL_message();
+            m.id = ++last;
+            m.date = now - (NAMES.length - i) * 60;
+            m.message = TEXTS[i];
+            m.peer_id = new TLRPC.TL_peerUser();
+            m.peer_id.user_id = id;
+            m.from_id = new TLRPC.TL_peerUser();
+            m.from_id.user_id = id;
+            m.dialog_id = id;
+            m.flags = 256;
+            TLRPC.TL_updateNewMessage up = new TLRPC.TL_updateNewMessage();
+            up.message = m;
+            updates.add(up);
+        }
+        prefs().edit().putInt("last_id", last).putBoolean("demo_chats", true).apply();
+        MessagesController.getInstance(0).putUsers(users, false);
+        MessagesStorage.getInstance(0).putUsersAndChats(users, null, true, true);
+        Utilities.stageQueue.postRunnable(() -> MessagesController.getInstance(0).processUpdateArray(updates, users, null, false, now));
+    }
+
     /** Called from LaunchActivity: puts the photo in the cache and writes the first saved message. */
     public static void seed() {
         AndroidUtilities.runOnUIThread(() -> {
@@ -63,6 +127,9 @@ public class LiraOffline {
                 FileLog.e(e);
             }
         }, 1500);
+        AndroidUtilities.runOnUIThread(() -> {
+            if (!prefs().getBoolean("demo_chats", false)) addDemoChats();
+        }, 3500);
     }
 
     private static void copy(File to) throws Exception {
@@ -117,6 +184,19 @@ public class LiraOffline {
             r.full_user = full;
             r.users.add(owner());
             return r;
+        }
+        if (request instanceof TLRPC.TL_users_getFullUser && ((TLRPC.TL_users_getFullUser) request).id instanceof TLRPC.TL_inputUser) {
+            long id = ((TLRPC.TL_users_getFullUser) request).id.user_id;
+            if (isDemo(id)) {
+                TLRPC.TL_userFull full = new TLRPC.TL_userFull();
+                full.id = id;
+                full.settings = new TLRPC.TL_peerSettings();
+                full.notify_settings = new TLRPC.TL_peerNotifySettings();
+                TLRPC.TL_users_userFull r = new TLRPC.TL_users_userFull();
+                r.full_user = full;
+                r.users.add(demo(id));
+                return r;
+            }
         }
         return null;
     }

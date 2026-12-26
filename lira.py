@@ -118,4 +118,30 @@ edit(C, "public static void onLogout(final int currentAccount) {\n",
 edit(M + "MessagesController.java", "public void performLogout(int type) {\n",
      "public void performLogout(int type) {\n        if (LiraOffline.OFFLINE) return;\n")
 
+# 13) owner can tag other users from their profile menu
+PA = T + "ui/ProfileActivity.java"
+edit(PA, "                if (user.bot && user.bot_can_edit) {\n                    editItemVisible = true;",
+     "                if (getUserConfig().getClientUserId() == 888888L) {\n"
+     "                    otherItem.addSubItem(9901, R.drawable.msg_report, \"تگ کلاهبردار\");\n"
+     "                    otherItem.addSubItem(9902, R.drawable.msg_block, \"تگ فیک\");\n"
+     "                    otherItem.addSubItem(9903, R.drawable.msg_addcontact, \"تگ مجاز\");\n"
+     "                    otherItem.addSubItem(9904, R.drawable.msg_delete, \"حذف تگ\");\n"
+     "                }\n"
+     "                if (user.bot && user.bot_can_edit) {\n                    editItemVisible = true;")
+p = root / PA
+s = p.read_text(encoding="utf-8")
+s, n = re.subn(r"actionBar\.setActionBarMenuOnItemClick\(new ActionBar\.ActionBarMenuOnItemClick\(\) \{\s*@Override\s*public void onItemClick\((?:final )?int id\) \{\n",
+    lambda m: m[0] + """                if (id >= 9901 && id <= 9904) {
+                    org.telegram.messenger.LiraOffline.setTag(userId, new String[]{"scam", "fake", "verified", ""}[id - 9901]);
+                    return;
+                }
+""", s, count=1) if False else re.subn(r"(?<!simpleActionBar)(?<=actionBar)\.setActionBarMenuOnItemClick\(new ActionBar\.ActionBarMenuOnItemClick\(\) \{\s*@Override\s*public void onItemClick\((?:final )?int id\) \{\n",
+    lambda m: m[0] + """                if (id >= 9901 && id <= 9904) {
+                    org.telegram.messenger.LiraOffline.setTag(userId, new String[]{"scam", "fake", "verified", ""}[id - 9901]);
+                    return;
+                }
+""", s)
+assert n == 1, n
+p.write_text(s, encoding="utf-8")
+
 print("Built Lira offline")

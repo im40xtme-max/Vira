@@ -41,3 +41,5 @@ Ask a Question=سوال بپرسید
 Telegram FAQ=سوالات متداول Lira
 Privacy Policy=سیاست حریم خصوصی
 Log Out=خروج
+SCAM=کلاهبردار
+FAKE=فیک
