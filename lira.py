@@ -107,4 +107,42 @@ for name in ("ic_launcher", "ic_launcher_round"):
     (RES / f"mipmap-anydpi-v26/{name}.xml").write_text(adaptive, encoding="utf-8")
 shutil.copy(HERE / "logo.png", RES / "drawable-nodpi/server_owpengram.png")
 
+# 6) the owner's own tags (blue tick, scam, fake, Major), read from a Supabase table
+shutil.copy(HERE / "LiraTags.java", J / "messenger/LiraTags.java")
+MC = J / "messenger/MessagesController.java"
+edit(MC, "    public boolean putUser(TLRPC.User user, boolean fromCache, boolean force) {\n",
+     "    public void liraApplyTags() {\n"
+     "        for (TLRPC.User user : users.values()) {\n"
+     "            LiraTags.apply(user);\n"
+     "            TLRPC.UserFull full = fullUsers.get(user.id);\n"
+     "            if (full != null) LiraTags.apply(full, user);\n"
+     "        }\n"
+     "        getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, UPDATE_MASK_ALL);\n"
+     "    }\n\n"
+     "    public boolean putUser(TLRPC.User user, boolean fromCache, boolean force) {\n"
+     "        LiraTags.apply(user);\n")
+edit(MC, "fullUsers.put(user.id, userFull);", "LiraTags.apply(userFull, user);\n                    fullUsers.put(user.id, userFull);")
+
+(RES / "drawable/lira_major.xml").write_text(
+    '<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="18dp" android:height="18dp" '
+    'android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#8E9AA6" android:fillType="evenOdd" '
+    'android:pathData="M12,1L15,3.5L19,3.5L20,7.500L23,10L21.500,13.500L22,17.500L18,19L15.500,22.500L12,21L8.500,22.500L6,19L2,17.500L2.500,13.500L1,10L4,7.500L5,3.500L9,3.500ZM7,16L17,16L18,8.500L14.500,11L12,7L9.500,11L6,8.500Z"/></vector>',
+    encoding="utf-8")
+ICON = "org.telegram.messenger.ApplicationLoader.applicationContext.getResources().getDrawable(org.telegram.messenger.R.drawable.lira_major).mutate()"
+MAJOR = "org.telegram.messenger.LiraTags.MAJOR"
+PA = J / "ui/ProfileActivity.java"
+edit(PA, "        if (icon != 0) {\n            botVerificationDrawable.set(icon, animated);",
+     "        if (icon == " + MAJOR + ") {\n            botVerificationDrawable.set(" + ICON + ", animated);\n"
+     "        } else if (icon != 0) {\n            botVerificationDrawable.set(icon, animated);")
+edit(PA, "leftIcon = getBotVerificationDrawable(user.bot_verification_icon, false);",
+     "leftIcon = user.bot_verification_icon == " + MAJOR + " ? " + ICON + " : getBotVerificationDrawable(user.bot_verification_icon, false);")
+edit(PA, "sb.setSpan(new AnimatedEmojiSpan(bot_verification.icon, cell.getTextView().getPaint().getFontMetricsInt()),",
+     "sb.setSpan(bot_verification.icon == " + MAJOR + " ? new org.telegram.ui.Components.ColoredImageSpan(org.telegram.messenger.R.drawable.lira_major) : new AnimatedEmojiSpan(bot_verification.icon, cell.getTextView().getPaint().getFontMetricsInt()),")
+edit(J / "ui/Components/ChatAvatarContainer.java", "        botVerificationDrawable.set(icon, animated);\n",
+     "        if (icon == " + MAJOR + ") {\n            botVerificationDrawable.set(" + ICON + ", animated);\n"
+     "        } else {\n            botVerificationDrawable.set(icon, animated);\n        }\n")
+# the chat list would look the marker up as a server emoji
+edit(J / "ui/Cells/DialogCell.java", "!UserObject.isUserSelf(user) && user.bot_verification_icon != 0;",
+     "!UserObject.isUserSelf(user) && user.bot_verification_icon != 0 && user.bot_verification_icon != " + MAJOR + ";")
+
 print("Built Lira for the OwpenGram server")
