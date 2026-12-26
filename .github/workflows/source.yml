@@ -1,0 +1,30 @@
+name: Package Lira source
+on:
+  push:
+    branches: [lira-source]
+permissions:
+  contents: write
+jobs:
+  zip:
+    runs-on: ubuntu-24.04
+    env:
+      TELEGRAM_COMMIT: 4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get Telegram source
+        run: |
+          git init tg && cd tg
+          git remote add origin https://github.com/DrKLO/Telegram.git
+          git fetch --depth 1 origin $TELEGRAM_COMMIT
+          git checkout FETCH_HEAD
+          git submodule update --init --recursive --depth 1 --jobs 4
+      - name: Apply Lira changes and zip
+        run: |
+          python3 lira.py tg
+          mv tg Lira-source
+          zip -qr -y Lira-source.zip Lira-source -x '*/.git/*' '*/.git'
+          ls -lh Lira-source.zip
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create lira-source-${{ github.run_id }} Lira-source.zip --target ${{ github.sha }} --prerelease --title "Lira full source" --notes "Telegram Android source with the Lira changes applied (GPL v2)."
