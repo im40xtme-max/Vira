@@ -2,7 +2,7 @@ name: Build Lira APK
 on:
   workflow_dispatch:
   push:
-    branches: [lira-telegram]
+    branches: [lira-owp]
 
 permissions:
   contents: write
@@ -12,7 +12,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     env:
-      TELEGRAM_COMMIT: 4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7   # 13.4.6
+      CLIENT_COMMIT: 93aef4e249ed99b82ff90fa07b2c16297be87756   # OwpenGram Android, Telegram 13.4.6
+      KEYSTORE_COMMIT: 4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7
     steps:
       - uses: actions/checkout@v4
       - name: Free disk space
@@ -21,13 +22,15 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - name: Get Telegram source
+      - name: Get OwpenGram client source
         run: |
           git init tg && cd tg
-          git remote add origin https://github.com/DrKLO/Telegram.git
-          git fetch --depth 1 origin $TELEGRAM_COMMIT
+          git remote add origin https://github.com/owpengram/owpengram-android-client.git
+          git fetch --depth 1 origin $CLIENT_COMMIT
           git checkout FETCH_HEAD
           git submodule update --init --recursive --depth 1 --jobs 4
+          # same public demo signing key as earlier Lira builds
+          curl -fsSL -o TMessagesProj/config/release.keystore https://raw.githubusercontent.com/DrKLO/Telegram/$KEYSTORE_COMMIT/TMessagesProj/config/release.keystore
       - name: Install Android tools
         run: |
           sudo apt-get update && sudo apt-get install -y nasm yasm
@@ -43,4 +46,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp "$(find tg/TMessagesProj_App/build/outputs/apk -name '*.apk' | head -1)" Lira.apk
-          gh release create lira-${{ github.run_number }}-${{ github.run_id }} Lira.apk --target ${{ github.sha }} --prerelease --title "Lira demo" --notes "Offline demo built from the Telegram Android source (GPL)."
+          gh release create lira-${{ github.run_number }}-${{ github.run_id }} Lira.apk --target ${{ github.sha }} --prerelease --title "Lira online" --notes "Lira built from the OwpenGram Android client (GPL); source: branch lira-owp."
