@@ -102,7 +102,7 @@ public class LiraOffline {
             m.from_id.user_id = id;
             m.dialog_id = id;
             m.flags = 256;
-            TLRPC.TL_updateNewMessage up = new TLRPC.TL_updateNewMessage();
+            org.telegram.tgnet.tl.TL_update.TL_updateNewMessage up = new org.telegram.tgnet.tl.TL_update.TL_updateNewMessage();
             up.message = m;
             updates.add(up);
         }
