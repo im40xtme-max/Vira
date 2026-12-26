@@ -1,8 +1,8 @@
-name: Build Lira APK
+name: Check Lira compiles
 on:
   workflow_dispatch:
   push:
-    branches: [lira-telegram]
+    branches: [lira-check]
 
 permissions:
   contents: write
@@ -37,10 +37,4 @@ jobs:
         run: python3 lira.py tg
       - name: Build APK
         working-directory: tg
-        run: ./gradlew :TMessagesProj_App:assembleAfatRelease --stacktrace
-      - name: Publish direct download
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          cp "$(find tg/TMessagesProj_App/build/outputs/apk -name '*.apk' | head -1)" Lira.apk
-          gh release create lira-${{ github.run_number }}-${{ github.run_id }} Lira.apk --target ${{ github.sha }} --prerelease --title "Lira demo" --notes "Offline demo built from the Telegram Android source (GPL)."
+        run: ./gradlew :TMessagesProj_App:compileAfatReleaseJavaWithJavac
