@@ -108,36 +108,69 @@ public class LiraOffline {
 
     // ---------------------------------------------------------------- sign in
 
+    public static final String NEW = "new";
+
     public interface AuthResult {
         void done(String error);
     }
 
-    public static void auth(boolean signUp, String email, String password, String name, String username, AuthResult result) {
+    private static String problem(Exception e) {
+        FileLog.e(e);
+        String m = String.valueOf(e.getMessage());
+        if (m.contains("otp_expired") || m.contains("invalid or has expired")) return "کد اشتباه است یا منقضی شده.";
+        if (m.startsWith("429")) return "درخواست زیاد بود؛ کمی بعد دوباره امتحان کنید.";
+        if (m.contains("username_taken")) return "این نام کاربری گرفته شده.";
+        if (m.contains("bad_username")) return "نام کاربری: حداقل ۴ حرف انگلیسی، عدد یا _";
+        if (m.contains("email_address_not_authorized") || m.contains("Error sending")) return "سرور نتوانست ایمیل بفرستد. تنظیم SMTP را بررسی کنید.";
+        if (m.startsWith("4") || m.startsWith("5")) return "خطای سرور: " + m;
+        return "اتصال به سرور برقرار نشد. اینترنت یا VPN را بررسی کنید.";
+    }
+
+    private static void finish(AuthResult result, String value) {
+        AndroidUtilities.runOnUIThread(() -> result.done(value));
+    }
+
+    /** Emails a one-time code. Result is null on success, otherwise a message. */
+    public static void sendCode(String email, AuthResult result) {
         net.execute(() -> {
-            String error = null;
             try {
-                JSONObject req = new JSONObject().put("email", email).put("password", password);
-                if (signUp) req.put("data", new JSONObject().put("name", name).put("username", username));
-                JSONObject s = new JSONObject(http("POST", signUp ? "/auth/v1/signup" : "/auth/v1/token?grant_type=password", req.toString(), null));
-                if (!s.has("access_token")) {
-                    error = "تأیید ایمیل هنوز در سرور روشن است.";
-                } else {
-                    saveTokens(s);
-                    String uid = s.getJSONObject("user").getString("id");
-                    JSONObject me = new JSONArray(api("GET", "/rest/v1/profiles?select=*&id=eq." + uid, null)).getJSONObject(0);
-                    prefs().edit().putString("name", me.getString("name")).putString("username", me.getString("username"))
-                            .putLong("num", me.getLong("num")).commit();
-                }
+                http("POST", "/auth/v1/otp", new JSONObject().put("email", email).put("create_user", true).toString(), null);
+                finish(result, null);
             } catch (Exception e) {
-                FileLog.e(e);
-                String m = String.valueOf(e.getMessage());
-                if (m.contains("invalid_credentials") || m.contains("Invalid login")) error = "ایمیل یا رمز اشتباه است.";
-                else if (m.contains("already")) error = "این ایمیل قبلاً ثبت شده؛ «ورود» را بزنید.";
-                else if (m.startsWith("4") || m.startsWith("5")) error = "خطای سرور: " + m;
-                else error = "اتصال به سرور برقرار نشد. اینترنت یا VPN را بررسی کنید.";
+                finish(result, problem(e));
             }
-            final String f = error;
-            AndroidUtilities.runOnUIThread(() -> result.done(f));
+        });
+    }
+
+    /** Checks the code. Result is null when signed in, NEW when the profile still needs a name. */
+    public static void verify(String email, String code, AuthResult result) {
+        net.execute(() -> {
+            try {
+                JSONObject req = new JSONObject().put("type", "email").put("email", email).put("token", code);
+                JSONObject s = new JSONObject(http("POST", "/auth/v1/verify", req.toString(), null));
+                saveTokens(s);
+                String uid = s.getJSONObject("user").getString("id");
+                JSONObject me = new JSONArray(api("GET", "/rest/v1/profiles?select=*&id=eq." + uid, null)).getJSONObject(0);
+                boolean fresh = !me.getBoolean("is_owner") && me.getString("username").startsWith("user")
+                        && me.getString("name").equals(me.getString("username"));
+                SharedPreferences.Editor edit = prefs().edit().putString("name", me.getString("name")).putString("username", me.getString("username"));
+                edit.putLong(fresh ? "pending" : "num", me.getLong("num")).commit();
+                finish(result, fresh ? NEW : null);
+            } catch (Exception e) {
+                finish(result, problem(e));
+            }
+        });
+    }
+
+    public static void setProfile(String name, String username, AuthResult result) {
+        net.execute(() -> {
+            try {
+                api("POST", "/rest/v1/rpc/set_profile", new JSONObject().put("new_name", name).put("new_username", username).toString());
+                prefs().edit().putString("name", name).putString("username", username).putLong("num", prefs().getLong("pending", 0)).commit();
+                finish(result, null);
+            } catch (Exception e) {
+                finish(result, problem(e));
+            }
         });
     }
 
