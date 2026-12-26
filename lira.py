@@ -79,13 +79,14 @@ T = "TMessagesProj/src/main/java/org/telegram/"
 
 # 8) no login: a local owner account
 edit(M + "UserConfig.java", "            if (currentUser != null) {\n                checkPremiumSelf(null, currentUser);",
-     "            if (currentUser == null && currentAccount == 0) {\n                currentUser = LiraOffline.owner();\n            }\n"
+     "            if (currentUser == null && currentAccount == 0 && LiraOffline.loggedIn()) {\n                currentUser = LiraOffline.me();\n            }\n"
      "            if (currentUser != null) {\n                checkPremiumSelf(null, currentUser);")
 shutil.copy(HERE / "LiraOffline.java", root / (M + "LiraOffline.java"))
+shutil.copy(HERE / "LiraLoginActivity.java", root / (M + "LiraLoginActivity.java"))
 (root / "TMessagesProj/src/main/assets").mkdir(exist_ok=True)
 shutil.copy(HERE / "owner.jpg", root / "TMessagesProj/src/main/assets/lira_owner.jpg")
 edit(T + "ui/LaunchActivity.java", "        currentAccount = UserConfig.selectedAccount;\n        if (BuildVars.DEBUG_VERSION",
-     "        currentAccount = UserConfig.selectedAccount;\n        org.telegram.messenger.LiraOffline.seed();\n        if (BuildVars.DEBUG_VERSION")
+     "        currentAccount = UserConfig.selectedAccount;\n        org.telegram.messenger.LiraOffline.start();\n        if (BuildVars.DEBUG_VERSION")
 
 # 9) no server: answer locally, never connect
 C = T + "tgnet/ConnectionsManager.java"
@@ -95,11 +96,11 @@ s, n1 = re.subn(r"private void sendRequestInternal\([^\n]*\{\n", lambda m: m[0] 
 s, n2 = re.subn(r"public int getConnectionState\(\) \{\n", lambda m: m[0] + "        if (org.telegram.messenger.LiraOffline.OFFLINE) return ConnectionStateConnected;\n", s)
 assert n1 == 1 and n2 == 1
 p.write_text(s, encoding="utf-8")
-edit("TMessagesProj/src/main/AndroidManifest.xml", '<uses-permission android:name="android.permission.INTERNET" />',
-     '<uses-permission android:name="android.permission.INTERNET" tools:node="remove" />')
-mf = root / "TMessagesProj/src/main/AndroidManifest.xml"
-if "xmlns:tools" not in mf.read_text(encoding="utf-8"):
-    edit("TMessagesProj/src/main/AndroidManifest.xml", "<manifest ", '<manifest xmlns:tools="http://schemas.android.com/tools" ')
+edit("TMessagesProj/src/main/AndroidManifest.xml", "</application>",
+     '<activity android:name="org.telegram.messenger.LiraLoginActivity" android:exported="false" '
+     'android:theme="@android:style/Theme.Material.NoActionBar" android:windowSoftInputMode="adjustResize" />\n    </application>')
+edit(C, "enablePushConnection, ApplicationLoader.isNetworkOnline(),", "false, false,")
+edit(C, "native_setNetworkAvailable(currentAccount, ApplicationLoader.isNetworkOnline(),", "native_setNetworkAvailable(currentAccount, false,")
 
 # 10) our own splash icon
 (RES / "drawable/tg_splash_320.xml").write_text(vector(108, V), encoding="utf-8")
@@ -116,7 +117,7 @@ f.write_text(s, encoding="utf-8")
 edit(C, "public static void onLogout(final int currentAccount) {\n",
      "public static void onLogout(final int currentAccount) {\n        if (org.telegram.messenger.LiraOffline.OFFLINE) return;\n")
 edit(M + "MessagesController.java", "public void performLogout(int type) {\n",
-     "public void performLogout(int type) {\n        if (LiraOffline.OFFLINE) return;\n")
+     "public void performLogout(int type) {\n        if (LiraOffline.OFFLINE) {\n            if (type == 1) LiraOffline.logout();\n            return;\n        }\n")
 
 # 13) owner can tag other users from their profile menu
 PA = T + "ui/ProfileActivity.java"
